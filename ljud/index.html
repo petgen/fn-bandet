@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FN-bandet – ljudfiler</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23009edb'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='white' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='27' text-anchor='middle' fill='white'%3EFN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121316);--card:light-dark(#fff,#1c1e23);--ink:light-dark(#17181b,#eceae4);--mute:light-dark(#6b6a66,#9c9a94);--line:light-dark(#e4e0d6,#2c2f36);--acc:#2f6df6;--acc2:light-dark(#e8efff,#1d2a4a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:120px}
+header{padding:32px max(5vw,16px) 12px;max-width:980px;margin:auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.top{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.top h1{margin:0}
+.load{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.load:hover{background:var(--acc2)}.load:focus-visible{outline:3px solid light-dark(#17181b,#fff);outline-offset:2px}
+.sub{color:var(--mute);margin:0 0 18px}
+.note{font-size:13px;color:var(--mute);margin:-12px 0 16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search]{font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);flex:1 1 240px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+nav a{font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+main{max-width:980px;margin:auto;padding:0 max(5vw,16px)}
+section{margin-top:28px}
+h2{font-size:22px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:14px;color:var(--mute);font-weight:400}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;border-radius:10px;padding:4px 6px;margin:0 -6px 10px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--acc2)}
+summary:focus-visible{outline:3px solid light-dark(#17181b,#fff);outline-offset:2px}
+summary h2{margin:0}
+.chev{flex:none;width:22px;height:22px;fill:var(--ink);transition:transform .15s}
+details:not([open])>summary .chev{transform:rotate(-90deg)}
+details:not([open])>summary{margin-bottom:0}
+.fold{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.fold:focus-visible{outline:3px solid light-dark(#17181b,#fff);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li.on{background:var(--acc2)}
+.pb{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+.pb:focus-visible,.ctl:focus-visible{outline:3px solid light-dark(#17181b,#fff);outline-offset:2px}
+.pb svg{width:18px;height:18px;fill:currentColor}
+.nm{flex:1;overflow-wrap:anywhere}
+.mb{flex:none;color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dl{flex:none;font-size:13px;color:var(--mute)}
+.err{color:#c0392b;font-size:13px;display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(5vw,16px);display:none;gap:12px;align-items:center;box-shadow:0 -6px 20px rgb(0 0 0/.08)}
+.bar.show{display:flex}
+.ctl{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ctl svg{width:18px;height:18px;fill:currentColor}
+.ctl.main{background:var(--acc);color:#fff;border:0}
+.np{flex:1;display:grid;gap:4px}
+.np b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .f{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.vol{flex:none;display:flex;align-items:center;gap:6px;color:var(--mute)}
+.vol button{flex:none;width:36px;height:36px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.vol button:focus-visible{outline:3px solid light-dark(#17181b,#fff)}
+.vol svg{width:20px;height:20px;fill:currentColor}
+.vol input{flex:none;width:110px}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:600px){.mb{display:none}.bar .ctl:not(.main){display:none}.vol input{width:70px}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>FN-bandet – ljudfiler</h1><a class="load" id="load" href="https://www.dropbox.com/scl/fo/dznzrowmjjevcldpoe2ys/AC7b86D5N0ZL1GvGxMNSjL8?rlkey=9z1zw7mplp2671o5lh0my96id&amp;dl=0" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Öppna mappen i Dropbox</a></div>
+<p class="sub" id="sub"></p>
+<p class="note" id="note"></p>
+<div class="tools"><input type="search" id="q" placeholder="Sök låt…" aria-label="Sök låt"><button class="fold" id="openAll" type="button">Fäll ut alla</button><button class="fold" id="closeAll" type="button">Fäll ihop alla</button></div>
+<nav id="nav"></nav>
+</header>
+<main id="list"></main>
+<div class="bar" id="bar">
+<button class="ctl" id="prev" aria-label="Föregående"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button class="ctl main" id="tog" aria-label="Spela/pausa"></button>
+<button class="ctl" id="next" aria-label="Nästa"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+<div class="np"><b id="npn"></b><span class="f" id="npf"></span>
+<div class="seek"><span id="cur">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Position"><span id="dur">0:00</span></div></div>
+<div class="vol"><button id="mute" type="button" aria-label="Ljud av/på"></button><input type="range" id="vol" min="0" max="100" value="100" aria-label="Volym"></div>
+</div>
+<audio id="au" preload="none"></audio>
+<script>
+{
+let DATA=[{"f": "251120 FN-bandet mp3", "t": [{"n": "01 Still got the blues.mp3", "s": 6666669}, {"n": "02 Samarkand.mp3", "s": 5510140}, {"n": "03 Desperado.mp3", "s": 4080427}, {"n": "04 Ain't no sunshine.mp3", "s": 5131143}, {"n": "05 Necessarily not.mp3", "s": 6835265}, {"n": "06 Free from you.mp3", "s": 5218683}, {"n": "07 Lila oegn.mp3", "s": 8013027}, {"n": "08 Riding along in my automobile.mp3", "s": 3904672}, {"n": "09 Samarkand.mp3", "s": 5498472}, {"n": "10 Mary had a little lamb.mp3", "s": 3291745}, {"n": "11 Slow dancing in a burning room.mp3", "s": 4719397}, {"n": "12 All along the watchtower.mp3", "s": 5600896}, {"n": "13 Vintersaga.mp3", "s": 5602932}, {"n": "14 While my guitar gently weeps.mp3", "s": 4671941}, {"n": "15 Into the mystic.mp3", "s": 3752829}, {"n": "16 Love will keep us alive.mp3", "s": 4650575}, {"n": "17 Brandövning : People get ready.mp3", "s": 5679211}, {"n": "18 Thinking out loud.mp3", "s": 6230832}, {"n": "19 Hey Jude.mp3", "s": 7575792}, {"n": "20 Samarkand.mp3", "s": 6000746}, {"n": "21 Wicked game.mp3", "s": 8586700}, {"n": "22 Free from you.mp3", "s": 5268060}, {"n": "23 Tack för lilla Emma.mp3", "s": 4183232}]}, {"f": "261119 FN-bandet mp3", "t": [{"n": "01 Grandchild.mp3", "s": 5714416}, {"n": "02 Mary had a little lamb.mp3", "s": 3276445}, {"n": "03 Got the greens.mp3", "s": 5803864}, {"n": "04 I don't need no doctor.mp3", "s": 6170503}, {"n": "05 Killing the innocence.mp3", "s": 4090415}, {"n": "06 Read between the lines.mp3", "s": 5557656}, {"n": "07 Finns det någon stolthet kvar.mp3", "s": 4378116}, {"n": "08 Road to hell.mp3", "s": 5498040}, {"n": "09 Ohio.mp3", "s": 4185198}, {"n": "10 Om du nånsin kommer fram till Samarkand.mp3", "s": 5437187}, {"n": "11 Into the mystic.mp3", "s": 4522279}, {"n": "12 Free from you.mp3", "s": 5927601}, {"n": "13 People get ready.mp3", "s": 4630460}, {"n": "14 Love will keep us alive.mp3", "s": 4532645}, {"n": "15 Purple rain.mp3", "s": 8450383}, {"n": "16 Black velvet.mp3", "s": 7254305}, {"n": "17 No particular place to go with bass solo.mp3", "s": 6000525}, {"n": "18 Necessarily not.mp3", "s": 7206904}, {"n": "19 Sunny.mp3", "s": 5287880}, {"n": "20 Desperado.mp3", "s": 3918448}, {"n": "21 Read between the lines.mp3", "s": 5562330}, {"n": "22 Slow dancing in a burning room.mp3", "s": 4585499}, {"n": "23 Perfectly lonely.mp3", "s": 6083639}, {"n": "24 Om du nånsin kommer fram till Samarkand.mp3", "s": 5394278}, {"n": "25 Grandchild med Thapper.mp3", "s": 4356668}, {"n": "26 Mustang Sally.mp3", "s": 8495436}, {"n": "27 Hey Jude.mp3", "s": 4518574}, {"n": "28 Ain't no sunshine when he's gone.mp3", "s": 4498263}, {"n": "29 Something.mp3", "s": 3680301}, {"n": "30 Wicked game.mp3", "s": 5728953}, {"n": "31 Baby I love your way.mp3", "s": 6158353}, {"n": "32 Road to hell.mp3", "s": 5688469}, {"n": "33 Mercury blues.mp3", "s": 4698366}, {"n": "34 Free from you.mp3", "s": 5997276}, {"n": "35 The end.mp3", "s": 801097}]}, {"f": "Egna alster för bandet", "t": [{"n": "Det regnar i Stockholm.mp3", "s": 4233571}, {"n": "Into the mystic skinnfri.mp3", "s": 4938941}, {"n": "Morgonmarsch.mp3", "s": 9022093}, {"n": "Ohio.mp3", "s": 4091067}, {"n": "SKINNFRI Samarkand.mp3", "s": 6267382}, {"n": "Samarkand.mp3", "s": 5849033}, {"n": "Still got the blues.mp3", "s": 7430079}, {"n": "grandchild.mp3", "s": 5485364}, {"n": "readbetweenthelines.mp3", "s": 5054507}]}, {"f": "FN-bandet med Peter S", "t": [{"n": " How can a poor man stand such times and live .mp3", "s": 6984680}, {"n": "Phone booth.mp3", "s": 3233131}, {"n": "Right down.mp3", "s": 5418340}, {"n": "Wake me up tomorrow.mp3", "s": 7918396}]}];
+const dk=f=>/^\d{6}/.test(f)?f.slice(0,6):'';
+const AUD=/\.(mp3|m4a|wav|aac|ogg|oga|flac|aif|aiff)$/i;
+let savedAt='';
+const key=t=>t.f?t.f+'/'+t.n:t.n;
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+const U={"251120 FN-bandet mp3/01 Still got the blues.mp3": "AJUbmlSoXaLxYcqwPChtiCs", "251120 FN-bandet mp3/02 Samarkand.mp3": "ABrtzqfeRUCBup9o5oPoMF4", "251120 FN-bandet mp3/03 Desperado.mp3": "ACzHNyIKBhhbG0p8XjtFrtc", "251120 FN-bandet mp3/04 Ain't no sunshine.mp3": "ACnYL8N3bcT7LSYExQjjink", "251120 FN-bandet mp3/05 Necessarily not.mp3": "ANGS9EVFOhF0RvsV6GFzxTw", "251120 FN-bandet mp3/06 Free from you.mp3": "ALx2Bwh13ofuC-0iqPJYl54", "251120 FN-bandet mp3/07 Lila oegn.mp3": "AM0AIr0I9vja-gSGtoPJCUg", "251120 FN-bandet mp3/08 Riding along in my automobile.mp3": "AA78WU5hOUk_fWl5AY00L1U", "251120 FN-bandet mp3/09 Samarkand.mp3": "AHD82apAPW8Xo6T09E6MgqE", "251120 FN-bandet mp3/10 Mary had a little lamb.mp3": "AH253ke_b4NcCkIfVA8cdeo", "251120 FN-bandet mp3/11 Slow dancing in a burning room.mp3": "ADGMwVhnu_snVC-S1zi2wpw", "251120 FN-bandet mp3/12 All along the watchtower.mp3": "AB4UPaY7oMKeRVOK68yZOMw", "251120 FN-bandet mp3/13 Vintersaga.mp3": "AFND_1_hbK67uGq0EGAbd6g", "251120 FN-bandet mp3/14 While my guitar gently weeps.mp3": "ABlrq5iKdGUO2srG_iey8w8", "251120 FN-bandet mp3/15 Into the mystic.mp3": "AIC-aMdoajUUVrB0ZN8xt8U", "251120 FN-bandet mp3/16 Love will keep us alive.mp3": "AHkJwQ101xnKj_nDYw_qp8I", "251120 FN-bandet mp3/17 Brandövning : People get ready.mp3": "ALy207PnoO1y3Q5eQxoZHLE", "251120 FN-bandet mp3/18 Thinking out loud.mp3": "AOgw1I1ItoTN2Z5RBuOi9tU", "251120 FN-bandet mp3/19 Hey Jude.mp3": "AJLduVi-G1iypUJCIMpYyQs", "251120 FN-bandet mp3/20 Samarkand.mp3": "AJHtIri-8mycJJuUNim2MPY", "251120 FN-bandet mp3/21 Wicked game.mp3": "AHTx2fphvcDz9J1NhbvURqk", "251120 FN-bandet mp3/22 Free from you.mp3": "AJVsau74pe197dhyNlEJazg", "251120 FN-bandet mp3/23 Tack för lilla Emma.mp3": "AMCxyawz7ScVk6y3zUn1tUk", "2020-03-07 karantän.jpg": "AO5Fm5MMskMXpstLqQkCYYQ", "FN-bandet nov 2026 Muskö.jpeg": "ANHQmHKk1tzzB45E69tmn7o", "Into the mystic riff.jpg": "ACa_5Na1FqVyupPSVHMrzBo", "261119 FN-bandet mp3/01 Grandchild.mp3": "AD7p6TDpudmIlmNCdLni3_U", "261119 FN-bandet mp3/02 Mary had a little lamb.mp3": "ALZxUAyl27zELN0QDn6FO4I", "261119 FN-bandet mp3/03 Got the greens.mp3": "AG-Q2eZND8dePG3mdzDzDKQ", "261119 FN-bandet mp3/04 I don't need no doctor.mp3": "AL6b19jCIQBp94ra0lmQz0Q", "261119 FN-bandet mp3/05 Killing the innocence.mp3": "AC5KGoyhicPoWMbx-6Bx-BY", "261119 FN-bandet mp3/06 Read between the lines.mp3": "AGKbLFt6fUb28_DYmMT8IU4", "261119 FN-bandet mp3/07 Finns det någon stolthet kvar.mp3": "AHgBHphya2LFsz8zQPM-Lo4", "261119 FN-bandet mp3/08 Road to hell.mp3": "ALFHWwHDe_ivV2DEvY4n8e0", "261119 FN-bandet mp3/09 Ohio.mp3": "ACnB_WQl2NY78Ji2EdLvHKQ", "261119 FN-bandet mp3/10 Om du nånsin kommer fram till Samarkand.mp3": "ABz_RamKB9sYsgZoL7gC3Hw", "261119 FN-bandet mp3/11 Into the mystic.mp3": "AKIUL2PBzvD2o2iuIK1HZ18", "261119 FN-bandet mp3/12 Free from you.mp3": "ANXwlJDDbUM8aiJ29zznLCQ", "261119 FN-bandet mp3/13 People get ready.mp3": "AP515FOdUWK9TmPSFfkSqNM", "261119 FN-bandet mp3/14 Love will keep us alive.mp3": "AJKLBfNRqQqWyVo0JphUaGY", "261119 FN-bandet mp3/15 Purple rain.mp3": "ABOFQ3DSIxIkihZuVbWpFgw", "261119 FN-bandet mp3/16 Black velvet.mp3": "AM1iEhAluZwjVAA5V___4WA", "261119 FN-bandet mp3/17 No particular place to go with bass solo.mp3": "AOlf26aEI_1S-8uF75N1pX0", "261119 FN-bandet mp3/18 Necessarily not.mp3": "ANQ46dJWsmBD5naj-YgOYpc", "261119 FN-bandet mp3/19 Sunny.mp3": "AAhSety1UZD3qQ83aCE_Yck", "261119 FN-bandet mp3/20 Desperado.mp3": "AD2vpoO2EutxXRyGIR49v2A", "261119 FN-bandet mp3/21 Read between the lines.mp3": "AHMeTjJ0LGrv_TugcGBDslA", "261119 FN-bandet mp3/22 Slow dancing in a burning room.mp3": "AF-wTSF7qx0FM5DcZB4qdP4", "261119 FN-bandet mp3/23 Perfectly lonely.mp3": "AGF6tYOzT4iHqL9TlNZlNqE", "261119 FN-bandet mp3/24 Om du nånsin kommer fram till Samarkand.mp3": "ANxMWIK1z35c52CDC7REQCU", "261119 FN-bandet mp3/25 Grandchild med Thapper.mp3": "ADSYr-y3tImks_cO9ZXtpHo", "261119 FN-bandet mp3/26 Mustang Sally.mp3": "AJgow_zP1H0YIiFlI4vsJOk", "261119 FN-bandet mp3/27 Hey Jude.mp3": "ADdPqKtMY4sY_9LlzSnNWHo", "261119 FN-bandet mp3/28 Ain't no sunshine when he's gone.mp3": "AKthVs42z3HZScubIyodb7g", "261119 FN-bandet mp3/29 Something.mp3": "AKSwAFyXnt7QshXh-V45_xw", "261119 FN-bandet mp3/30 Wicked game.mp3": "AHTpLOiaiXtNDnpEYhiPmbM", "261119 FN-bandet mp3/31 Baby I love your way.mp3": "AKoG1tTeljcXHe22XJxiCo8", "261119 FN-bandet mp3/32 Road to hell.mp3": "AD0VCU0UD32sQ6cs_ya9ikY", "261119 FN-bandet mp3/33 Mercury blues.mp3": "AMegsDmJpL4GpjIKARXpLyQ", "261119 FN-bandet mp3/34 Free from you.mp3": "APv6BTyRr-vVeKc17vpIIo4", "261119 FN-bandet mp3/35 The end.mp3": "AFrAQTUeQd-EuQCmH2khQrY", "Bilder blandat/2007-09-01 00.00.00-10.jpg": "AHq9fRpgcl9O2ao0AO6LWaM", "Bilder blandat/2007-09-01 00.00.00-12.jpg": "ABtCcLUlGPYWuOcJ9Gx6cNU", "Bilder blandat/2007-09-01 00.00.00-17.jpg": "ADBs2nYddtMLHxjDpz7dWuc", "Bilder blandat/2007-09-01 00.00.00-27.jpg": "AIpVRHcRxfHf6nXzsNC5YIA", "Bilder blandat/2021-05-22 13.41.54.jpg": "AEDZP-D3fo1C-UXQ0cYPyhQ", "Bilder blandat/2022-10-22 19.28.30.jpg": "AOCNxbEKDOk87MqHn0WmETg", "Bilder blandat/2022-10-22 19.29.00.jpg": "ANtNV-ImYoaVHsCdPCcAXro", "Bilder blandat/2025-03-22 16.16.31.jpg": "AMk8hZUGNWrzfOswZr9C8Q8", "Bilder blandat/2025-03-22 16.18.30.jpg": "APkKrCIvLPcgZY1P51ncfWE", "Bilder blandat/2025-11-23 01.34.07.jpg": "ALXYkP6htlstK47f0sEZ0AI", "Bilder blandat/slinky2.JPG": "AFmNC3ilgVubUC3b8O3oWb0", "Bilder blandat/slinky3.JPG": "AFW41Ha4wGmGpbexBOoUuXU", "Bilder blandat/slinky4.JPG": "AIfXDgNLM2j5J4nZ5z77xvg", "Bilder blandat/slinky5.JPG": "ANb8yh8VnfjVivMKPheS_Ko", "Bilder blandat/slinky6.JPG": "AHZQ7BtSycRXS_47IWRfbNo", "Bilder blandat/slinky7.JPG": "AA1bZ-P4aDNOaa33437sXWM", "FN-bandet med Peter S/ How can a poor man stand such times and live .mp3": "AI_oUqG-2m0u-Jula1xarhw", "FN-bandet med Peter S/Phone booth.mp3": "AElnM6iIQShhI35tbDDwIgM", "FN-bandet med Peter S/Right down.mp3": "ALeUadGh0hr-YOVnwr68Trc", "FN-bandet med Peter S/Wake me up tomorrow.mp3": "ANbXUR-5HcUCfLO5zmF5U7Y", "FN-bandet med Peter S/Just a little girl.heic": "ANY_8jm1CO0mwSvWBEDldo0", "FN-bandet med Peter S/Right down.heic": "ANrnL4b_V8EaaBmvo9qB49c", "FN-bandet med Peter S/Wake me up tomorrow.png": "AKVUjz1YbuT_vgXaTxX60ps", "Recept/Älggryta.rtf": "AJzV7PbnEqlZlFQYC0mWsnU", "Recept/Dolmades.txt": "AHojj1LhMScaN8XnuQuvwBU", "Recept/Flygande drake.rtf": "ADb9jG1FN_OjlJ-BW6umAf4", "Recept/Pad kra pao.pdf": "ALRPhDYAUjc9sKEDdoxw8ts", "Recept/Vildsvinsburgare.rtf": "AG-YcvpRHHUGDnJ6XejLDVo", "Egna alster för bandet/Ohio.mp3": "ANx7DYXtoSZJ9dEW6hTYTjY", "Egna alster för bandet/Det regnar i Stockholm.mp3": "ACtI-5s4-stzQwFMquWR_Gc", "Egna alster för bandet/Into the mystic skinnfri.mp3": "AFeoxaJ8Ie0WrekYbwZodzw", "Egna alster för bandet/readbetweenthelines.mp3": "ALWpKthZvul35G4FlV3N8Uk", "Egna alster för bandet/grandchild.mp3": "AMkpbJO3VUqEdg8kMFY7EgI", "Egna alster för bandet/Samarkand.mp3": "AMeHDGaljilIFmW1zUFqVA8", "Egna alster för bandet/SKINNFRI Samarkand.mp3": "ADjALrdotMM0knKVYzkG5nw", "Egna alster för bandet/Still got the blues.mp3": "ADJvvFUJrM6XERahcxEUOE4", "Egna alster för bandet/Morgonmarsch.mp3": "AIRKnCMWeu_k10Y8yLBzrNY", "Egna alster för bandet/AlbumArt_{042E9937-B6BC-49C4-A27F-B5BCCBC1ACFB}_Small.jpg": "AAotiANeUzaGD10xyz56p4A", "Egna alster för bandet/AlbumArtSmall.jpg": "AJ0c-r1wn9RR8y9-meysQHA", "Egna alster för bandet/AlbumArt_{042E9937-B6BC-49C4-A27F-B5BCCBC1ACFB}_Large.jpg": "ANLOf_KuzOLcm4iKhR2ZiFk"};
+const FOLDER='https://www.dropbox.com/scl/fo/dznzrowmjjevcldpoe2ys/AC7b86D5N0ZL1GvGxMNSjL8?rlkey=9z1zw7mplp2671o5lh0my96id&dl=0';
+const LNK=(k,raw)=>U[k]?'https://www.dropbox.com/scl/fo/dznzrowmjjevcldpoe2ys/'+U[k]+'/'+enc(k)+'?rlkey=9z1zw7mplp2671o5lh0my96id&'+(raw?'raw=1':'dl=0'):FOLDER;
+
+const title=n=>n.replace(AUD,'').trim();
+const mb=b=>(b/1048576).toFixed(1).replace('.',',')+' MB';
+const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+const tracks=[];
+let closed=new Set();
+try{closed=new Set(JSON.parse(localStorage.getItem('fn-ihopfallda')||'[]'))}catch(e){}
+const saveClosed=()=>{try{localStorage.setItem('fn-ihopfallda',JSON.stringify([...closed]))}catch(e){}};
+const list=document.getElementById('list');
+function build(){
+  DATA.sort((a,b)=>dk(b.f).localeCompare(dk(a.f))||a.f.localeCompare(b.f,'sv'));
+  DATA.forEach(g=>g.t.sort((a,b)=>a.n.localeCompare(b.n,'sv',{numeric:true})));
+  tracks.length=0;
+  DATA.forEach((g,gi)=>g.t.forEach(t=>tracks.push({g:gi,f:g.f,n:t.n,s:t.s,u:t.u,id:'t'+tracks.length})));
+  document.getElementById('sub').textContent=tracks.length+' ljudfiler i '+DATA.length+' mappar. Tryck på en knapp för att spela.';
+  document.getElementById('nav').innerHTML=DATA.map((g,i)=>'<a href="#m'+i+'">'+esc(g.f||'FN-bandet (huvudmappen)')+'</a>').join('');
+}
+function render(q){
+  q=(q||'').toLowerCase().trim();
+  let html='';
+  DATA.forEach((g,gi)=>{
+    const ts=tracks.filter(t=>t.g===gi&&(!q||t.n.toLowerCase().includes(q)||t.f.toLowerCase().includes(q)));
+    if(!ts.length)return;
+    const open=q||!closed.has(g.f);
+    html+='<section id="m'+gi+'"><details data-f="'+esc(g.f)+'"'+(open?' open':'')+'><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5 5 5-5z"/></svg><h2>'+esc(g.f||'FN-bandet (huvudmappen)')+' <small>'+ts.length+' filer</small></h2></summary><ul>'+ts.map(t=>{
+      const web=LNK(key(t),false);
+      return '<li id="'+t.id+'"'+(cur&&cur.id===t.id?' class="on"':'')+'><button class="pb" data-id="'+t.id+'" aria-label="Spela '+esc(title(t.n))+'">'+(cur&&cur.id===t.id&&!au.paused?PAUSE:PLAY)+'</button><span class="nm">'+esc(title(t.n))+'<span class="err" hidden></span></span><span class="mb">'+mb(t.s)+'</span><a class="dl" href="'+esc(web)+'" target="_blank" rel="noopener">Dropbox</a></li>';
+    }).join('')+'</ul></details></section>';
+  });
+  list.innerHTML=html||'<p class="empty">Inga låtar matchar sökningen.</p>';
+}
+const au=document.getElementById('au'),bar=document.getElementById('bar'),tog=document.getElementById('tog'),pos=document.getElementById('pos');
+let cur=null,seeking=false;
+function sync(){
+  document.querySelectorAll('li.on').forEach(l=>{l.classList.remove('on');l.querySelector('.pb').innerHTML=PLAY});
+  tog.innerHTML=au.paused?PLAY:PAUSE;
+  if(!cur)return;
+  const li=document.getElementById(cur.id);
+  if(li){li.classList.add('on');li.querySelector('.pb').innerHTML=au.paused?PLAY:PAUSE}
+}
+function play(t){
+  if(cur&&cur.id===t.id){au.paused?au.play().catch(fail):au.pause();return}
+  cur=t;au.src=LNK(key(t),true);
+  document.getElementById('npn').textContent=title(t.n);
+  document.getElementById('npf').textContent=t.f||'FN-bandet';
+  bar.classList.add('show');pos.value=0;
+  au.play().catch(fail);sync();
+}
+function fail(e){
+  if(e&&e.name==='AbortError')return;
+  sync();if(!cur)return;
+  const li=document.getElementById(cur.id),er=li&&li.querySelector('.err');
+  if(er){er.hidden=false;er.textContent='Filen kunde inte spelas här. Öppna låten via Dropbox-länken.'}
+}
+list.addEventListener('click',e=>{const b=e.target.closest('.pb');if(b)play(tracks.find(t=>t.id===b.dataset.id))});
+tog.addEventListener('click',()=>{if(cur)au.paused?au.play().catch(fail):au.pause()});
+const step=d=>{if(!cur)return;const i=tracks.indexOf(cur)+d;if(tracks[i])play(tracks[i])};
+document.getElementById('prev').addEventListener('click',()=>step(-1));
+document.getElementById('next').addEventListener('click',()=>step(1));
+au.addEventListener('play',sync);au.addEventListener('pause',sync);
+au.addEventListener('error',()=>fail());
+au.addEventListener('ended',()=>{const i=tracks.indexOf(cur)+1;if(tracks[i]&&tracks[i].g===cur.g)play(tracks[i]);else sync()});
+au.addEventListener('timeupdate',()=>{document.getElementById('cur').textContent=fmt(au.currentTime);document.getElementById('dur').textContent=fmt(au.duration);if(!seeking&&au.duration)pos.value=au.currentTime/au.duration*1000});
+pos.addEventListener('input',()=>{seeking=true});
+pos.addEventListener('change',()=>{if(au.duration)au.currentTime=pos.value/1000*au.duration;seeking=false});
+document.getElementById('q').addEventListener('input',e=>render(e.target.value));
+list.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details')||document.getElementById('q').value.trim())return;const f=d.dataset.f;d.open?closed.delete(f):closed.add(f);saveClosed()},true);
+const setAll=o=>{closed=o?new Set():new Set(DATA.map(g=>g.f));saveClosed();list.querySelectorAll('details').forEach(d=>d.open=o)};
+document.getElementById('openAll').addEventListener('click',()=>setAll(true));
+document.getElementById('closeAll').addEventListener('click',()=>setAll(false));
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const d=document.querySelector(a.getAttribute('href')+' details');if(d)d.open=true});
+const vol=document.getElementById('vol'),muteBtn=document.getElementById('mute');
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 0 1 0 7l-1.1-1.1a3.5 3.5 0 0 0 0-4.8zM18 6a8.5 8.5 0 0 1 0 12l-1.1-1.1a7 7 0 0 0 0-9.8z"/></svg>',SPK0='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M16 9.4l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>';
+function showVol(){muteBtn.innerHTML=au.muted||au.volume===0?SPK0:SPK;vol.value=au.muted?0:Math.round(au.volume*100)}
+try{const v=parseFloat(localStorage.getItem('fn-volym'));if(v>=0&&v<=1)au.volume=v}catch(e){}
+showVol();
+vol.addEventListener('input',()=>{au.volume=vol.value/100;au.muted=false;showVol();try{localStorage.setItem('fn-volym',String(au.volume))}catch(e){}});
+muteBtn.addEventListener('click',()=>{if(au.volume===0){au.volume=1;au.muted=false}else au.muted=!au.muted;showVol()});
+const note=document.getElementById('note'),loadBtn=document.getElementById('load');
+build();render('');
+}
+</script>
+</body>
+</html>

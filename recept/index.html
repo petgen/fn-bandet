@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recept-visare</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23009edb'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='white' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='27' text-anchor='middle' fill='white'%3EFN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121316);--card:light-dark(#fff,#1c1e23);--ink:light-dark(#17181b,#eceae4);--mute:light-dark(#6b6a66,#9c9a94);--line:light-dark(#e4e0d6,#2c2f36);--acc:#2f6df6;--acc2:light-dark(#e8efff,#1d2a4a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:60px}
+header{padding:32px max(5vw,16px) 12px;max-width:1100px;margin:auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800}
+.top{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.load{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.load:hover{background:#2257d6}
+.sub{color:var(--mute);margin:0 0 18px}
+.note{font-size:13px;color:var(--mute);margin:-12px 0 16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search]{font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);flex:1 1 240px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+nav a{font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+main{max-width:1100px;margin:auto;padding:0 max(5vw,16px)}
+section{margin-top:28px}
+h2{font-size:22px;margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:14px;color:var(--mute);font-weight:400}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;border-radius:10px;padding:4px 6px;margin:0 -6px 12px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--acc2)}
+.chev{flex:none;width:22px;height:22px;fill:var(--ink);transition:transform .15s}
+details:not([open])>summary .chev{transform:rotate(-90deg)}
+details:not([open])>summary{margin-bottom:0}
+.fold{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid light-dark(#17181b,#fff);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tile:hover{border-color:var(--acc)}
+.th{height:300px;background:light-dark(#fbfaf6,#191b20);border-bottom:1px solid var(--line);overflow:hidden;position:relative;display:block}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .pv{display:block;padding:12px 14px;font-size:12.5px;line-height:1.45;color:var(--mute);white-space:pre-line;overflow:hidden;height:100%;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.th .ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:10px}
+.th .ic b{display:block;font-size:22px;color:var(--ink)}
+.badge{position:absolute;right:8px;top:8px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--acc2);color:var(--ink)}
+.cap{padding:10px 14px 12px;font-weight:600;overflow-wrap:anywhere}
+.cap small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.cap .hit{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
+.cap mark{background:light-dark(#fff1a8,#5a4b00);color:inherit;border-radius:3px}
+.empty{color:var(--mute);padding:20px 0}
+.rd{position:fixed;inset:0;background:var(--bg);display:none;z-index:10}
+.rd.show{display:grid;grid-template-rows:auto 1fr auto}
+.rdt{display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.rdt .t{flex:1 1 200px;font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.rdt .t small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.rdt a,.rdt .tb{font:inherit;color:var(--ink);font-size:14px;min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;white-space:nowrap;background:var(--card);cursor:pointer}
+.ctl{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ctl svg{width:20px;height:20px;fill:currentColor}
+.stage{overflow:auto;position:relative}
+.stage.frame{overflow:hidden}
+.stage iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.stage .img{display:grid;place-items:center;min-height:100%;padding:12px}
+.stage .img img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain}
+.paper{max-width:720px;margin:24px auto 40px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,5vw,44px);font-size:17px;line-height:1.6}
+.paper h3{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 18px;font-weight:800}
+.paper p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+.msg{max-width:480px;margin:60px auto;text-align:center;padding:20px;color:var(--mute)}
+.msg a{color:var(--acc)}
+.bot{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px;border-top:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.rdt .opt{display:none}.paper{margin:0;border:0;border-radius:0;font-size:16px}}
+@media print{body>*:not(.rd){display:none!important}.rd{position:static;display:block!important;background:#fff;color:#000}.rdt,.bot{display:none!important}.stage{overflow:visible}.paper{border:0;margin:0;max-width:none;padding:0;background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>Recept-visare</h1><a class="load" id="load" href="https://www.dropbox.com/scl/fo/dznzrowmjjevcldpoe2ys/AC7b86D5N0ZL1GvGxMNSjL8?rlkey=9z1zw7mplp2671o5lh0my96id&amp;dl=0" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Öppna mappen i Dropbox</a></div>
+<p class="sub" id="sub"></p>
+<p class="note" id="note"></p>
+<div class="tools"><input type="search" id="q" placeholder="Sök recept eller ingrediens…" aria-label="Sök recept eller ingrediens"><button class="fold" id="openAll" type="button">Fäll ut alla</button><button class="fold" id="closeAll" type="button">Fäll ihop alla</button></div>
+<nav id="nav"></nav>
+</header>
+<main id="list"></main>
+<div class="rd" id="rd" role="region" aria-label="Receptläsare">
+<div class="rdt"><button class="ctl" id="x" type="button" aria-label="Tillbaka till listan"><svg viewBox="0 0 24 24"><path d="M15.4 5 8.4 12l7 7 1.4-1.4L11.2 12l5.6-5.6z"/></svg></button><span class="t" id="rdn"></span><button class="tb" id="mode" type="button" hidden></button><button class="tb opt" id="pr" type="button">Skriv ut</button><a class="opt" id="rdo" href="#" target="_blank" rel="noopener">Originalfil</a><a id="rdd" href="#" target="_blank" rel="noopener">Dropbox</a></div>
+<div class="stage" id="stage"></div>
+<div class="bot"><button class="ctl" id="prev" type="button" aria-label="Föregående recept"><svg viewBox="0 0 24 24"><path d="M15.4 5 8.4 12l7 7 1.4-1.4L11.2 12l5.6-5.6z"/></svg></button><span id="cnt"></span><button class="ctl" id="next" type="button" aria-label="Nästa recept"><svg viewBox="0 0 24 24"><path d="M8.6 5l7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button></div>
+</div>
+<script>
+{
+let DATA=[{"f": "", "t": [{"n": "Dolmades.txt", "s": 945}, {"n": "Flygande drake.rtf", "s": 2380}, {"n": "Pad kra pao.pdf", "s": 602525}, {"n": "Vildsvinsburgare.rtf", "s": 529}, {"n": "Älggryta.rtf", "s": 2261}]}];
+const ROOT='Recept',DROPBOX_ROOT='FN-bandet/Recept';
+const dk=f=>/^\d{6}/.test(f)?f.slice(0,6):'';
+const IMG=/\.(jpe?g|png|gif|webp|bmp|avif|svg)$/i,HEIC=/\.(heic|heif|tiff?)$/i,PDF=/\.pdf$/i,TXT=/\.(txt|md)$/i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+const U={"251120 FN-bandet mp3/01 Still got the blues.mp3": "AJUbmlSoXaLxYcqwPChtiCs", "251120 FN-bandet mp3/02 Samarkand.mp3": "ABrtzqfeRUCBup9o5oPoMF4", "251120 FN-bandet mp3/03 Desperado.mp3": "ACzHNyIKBhhbG0p8XjtFrtc", "251120 FN-bandet mp3/04 Ain't no sunshine.mp3": "ACnYL8N3bcT7LSYExQjjink", "251120 FN-bandet mp3/05 Necessarily not.mp3": "ANGS9EVFOhF0RvsV6GFzxTw", "251120 FN-bandet mp3/06 Free from you.mp3": "ALx2Bwh13ofuC-0iqPJYl54", "251120 FN-bandet mp3/07 Lila oegn.mp3": "AM0AIr0I9vja-gSGtoPJCUg", "251120 FN-bandet mp3/08 Riding along in my automobile.mp3": "AA78WU5hOUk_fWl5AY00L1U", "251120 FN-bandet mp3/09 Samarkand.mp3": "AHD82apAPW8Xo6T09E6MgqE", "251120 FN-bandet mp3/10 Mary had a little lamb.mp3": "AH253ke_b4NcCkIfVA8cdeo", "251120 FN-bandet mp3/11 Slow dancing in a burning room.mp3": "ADGMwVhnu_snVC-S1zi2wpw", "251120 FN-bandet mp3/12 All along the watchtower.mp3": "AB4UPaY7oMKeRVOK68yZOMw", "251120 FN-bandet mp3/13 Vintersaga.mp3": "AFND_1_hbK67uGq0EGAbd6g", "251120 FN-bandet mp3/14 While my guitar gently weeps.mp3": "ABlrq5iKdGUO2srG_iey8w8", "251120 FN-bandet mp3/15 Into the mystic.mp3": "AIC-aMdoajUUVrB0ZN8xt8U", "251120 FN-bandet mp3/16 Love will keep us alive.mp3": "AHkJwQ101xnKj_nDYw_qp8I", "251120 FN-bandet mp3/17 Brandövning : People get ready.mp3": "ALy207PnoO1y3Q5eQxoZHLE", "251120 FN-bandet mp3/18 Thinking out loud.mp3": "AOgw1I1ItoTN2Z5RBuOi9tU", "251120 FN-bandet mp3/19 Hey Jude.mp3": "AJLduVi-G1iypUJCIMpYyQs", "251120 FN-bandet mp3/20 Samarkand.mp3": "AJHtIri-8mycJJuUNim2MPY", "251120 FN-bandet mp3/21 Wicked game.mp3": "AHTx2fphvcDz9J1NhbvURqk", "251120 FN-bandet mp3/22 Free from you.mp3": "AJVsau74pe197dhyNlEJazg", "251120 FN-bandet mp3/23 Tack för lilla Emma.mp3": "AMCxyawz7ScVk6y3zUn1tUk", "2020-03-07 karantän.jpg": "AO5Fm5MMskMXpstLqQkCYYQ", "FN-bandet nov 2026 Muskö.jpeg": "ANHQmHKk1tzzB45E69tmn7o", "Into the mystic riff.jpg": "ACa_5Na1FqVyupPSVHMrzBo", "261119 FN-bandet mp3/01 Grandchild.mp3": "AD7p6TDpudmIlmNCdLni3_U", "261119 FN-bandet mp3/02 Mary had a little lamb.mp3": "ALZxUAyl27zELN0QDn6FO4I", "261119 FN-bandet mp3/03 Got the greens.mp3": "AG-Q2eZND8dePG3mdzDzDKQ", "261119 FN-bandet mp3/04 I don't need no doctor.mp3": "AL6b19jCIQBp94ra0lmQz0Q", "261119 FN-bandet mp3/05 Killing the innocence.mp3": "AC5KGoyhicPoWMbx-6Bx-BY", "261119 FN-bandet mp3/06 Read between the lines.mp3": "AGKbLFt6fUb28_DYmMT8IU4", "261119 FN-bandet mp3/07 Finns det någon stolthet kvar.mp3": "AHgBHphya2LFsz8zQPM-Lo4", "261119 FN-bandet mp3/08 Road to hell.mp3": "ALFHWwHDe_ivV2DEvY4n8e0", "261119 FN-bandet mp3/09 Ohio.mp3": "ACnB_WQl2NY78Ji2EdLvHKQ", "261119 FN-bandet mp3/10 Om du nånsin kommer fram till Samarkand.mp3": "ABz_RamKB9sYsgZoL7gC3Hw", "261119 FN-bandet mp3/11 Into the mystic.mp3": "AKIUL2PBzvD2o2iuIK1HZ18", "261119 FN-bandet mp3/12 Free from you.mp3": "ANXwlJDDbUM8aiJ29zznLCQ", "261119 FN-bandet mp3/13 People get ready.mp3": "AP515FOdUWK9TmPSFfkSqNM", "261119 FN-bandet mp3/14 Love will keep us alive.mp3": "AJKLBfNRqQqWyVo0JphUaGY", "261119 FN-bandet mp3/15 Purple rain.mp3": "ABOFQ3DSIxIkihZuVbWpFgw", "261119 FN-bandet mp3/16 Black velvet.mp3": "AM1iEhAluZwjVAA5V___4WA", "261119 FN-bandet mp3/17 No particular place to go with bass solo.mp3": "AOlf26aEI_1S-8uF75N1pX0", "261119 FN-bandet mp3/18 Necessarily not.mp3": "ANQ46dJWsmBD5naj-YgOYpc", "261119 FN-bandet mp3/19 Sunny.mp3": "AAhSety1UZD3qQ83aCE_Yck", "261119 FN-bandet mp3/20 Desperado.mp3": "AD2vpoO2EutxXRyGIR49v2A", "261119 FN-bandet mp3/21 Read between the lines.mp3": "AHMeTjJ0LGrv_TugcGBDslA", "261119 FN-bandet mp3/22 Slow dancing in a burning room.mp3": "AF-wTSF7qx0FM5DcZB4qdP4", "261119 FN-bandet mp3/23 Perfectly lonely.mp3": "AGF6tYOzT4iHqL9TlNZlNqE", "261119 FN-bandet mp3/24 Om du nånsin kommer fram till Samarkand.mp3": "ANxMWIK1z35c52CDC7REQCU", "261119 FN-bandet mp3/25 Grandchild med Thapper.mp3": "ADSYr-y3tImks_cO9ZXtpHo", "261119 FN-bandet mp3/26 Mustang Sally.mp3": "AJgow_zP1H0YIiFlI4vsJOk", "261119 FN-bandet mp3/27 Hey Jude.mp3": "ADdPqKtMY4sY_9LlzSnNWHo", "261119 FN-bandet mp3/28 Ain't no sunshine when he's gone.mp3": "AKthVs42z3HZScubIyodb7g", "261119 FN-bandet mp3/29 Something.mp3": "AKSwAFyXnt7QshXh-V45_xw", "261119 FN-bandet mp3/30 Wicked game.mp3": "AHTpLOiaiXtNDnpEYhiPmbM", "261119 FN-bandet mp3/31 Baby I love your way.mp3": "AKoG1tTeljcXHe22XJxiCo8", "261119 FN-bandet mp3/32 Road to hell.mp3": "AD0VCU0UD32sQ6cs_ya9ikY", "261119 FN-bandet mp3/33 Mercury blues.mp3": "AMegsDmJpL4GpjIKARXpLyQ", "261119 FN-bandet mp3/34 Free from you.mp3": "APv6BTyRr-vVeKc17vpIIo4", "261119 FN-bandet mp3/35 The end.mp3": "AFrAQTUeQd-EuQCmH2khQrY", "Bilder blandat/2007-09-01 00.00.00-10.jpg": "AHq9fRpgcl9O2ao0AO6LWaM", "Bilder blandat/2007-09-01 00.00.00-12.jpg": "ABtCcLUlGPYWuOcJ9Gx6cNU", "Bilder blandat/2007-09-01 00.00.00-17.jpg": "ADBs2nYddtMLHxjDpz7dWuc", "Bilder blandat/2007-09-01 00.00.00-27.jpg": "AIpVRHcRxfHf6nXzsNC5YIA", "Bilder blandat/2021-05-22 13.41.54.jpg": "AEDZP-D3fo1C-UXQ0cYPyhQ", "Bilder blandat/2022-10-22 19.28.30.jpg": "AOCNxbEKDOk87MqHn0WmETg", "Bilder blandat/2022-10-22 19.29.00.jpg": "ANtNV-ImYoaVHsCdPCcAXro", "Bilder blandat/2025-03-22 16.16.31.jpg": "AMk8hZUGNWrzfOswZr9C8Q8", "Bilder blandat/2025-03-22 16.18.30.jpg": "APkKrCIvLPcgZY1P51ncfWE", "Bilder blandat/2025-11-23 01.34.07.jpg": "ALXYkP6htlstK47f0sEZ0AI", "Bilder blandat/slinky2.JPG": "AFmNC3ilgVubUC3b8O3oWb0", "Bilder blandat/slinky3.JPG": "AFW41Ha4wGmGpbexBOoUuXU", "Bilder blandat/slinky4.JPG": "AIfXDgNLM2j5J4nZ5z77xvg", "Bilder blandat/slinky5.JPG": "ANb8yh8VnfjVivMKPheS_Ko", "Bilder blandat/slinky6.JPG": "AHZQ7BtSycRXS_47IWRfbNo", "Bilder blandat/slinky7.JPG": "AA1bZ-P4aDNOaa33437sXWM", "FN-bandet med Peter S/ How can a poor man stand such times and live .mp3": "AI_oUqG-2m0u-Jula1xarhw", "FN-bandet med Peter S/Phone booth.mp3": "AElnM6iIQShhI35tbDDwIgM", "FN-bandet med Peter S/Right down.mp3": "ALeUadGh0hr-YOVnwr68Trc", "FN-bandet med Peter S/Wake me up tomorrow.mp3": "ANbXUR-5HcUCfLO5zmF5U7Y", "FN-bandet med Peter S/Just a little girl.heic": "ANY_8jm1CO0mwSvWBEDldo0", "FN-bandet med Peter S/Right down.heic": "ANrnL4b_V8EaaBmvo9qB49c", "FN-bandet med Peter S/Wake me up tomorrow.png": "AKVUjz1YbuT_vgXaTxX60ps", "Recept/Älggryta.rtf": "AJzV7PbnEqlZlFQYC0mWsnU", "Recept/Dolmades.txt": "AHojj1LhMScaN8XnuQuvwBU", "Recept/Flygande drake.rtf": "ADb9jG1FN_OjlJ-BW6umAf4", "Recept/Pad kra pao.pdf": "ALRPhDYAUjc9sKEDdoxw8ts", "Recept/Vildsvinsburgare.rtf": "AG-YcvpRHHUGDnJ6XejLDVo", "Egna alster för bandet/Ohio.mp3": "ANx7DYXtoSZJ9dEW6hTYTjY", "Egna alster för bandet/Det regnar i Stockholm.mp3": "ACtI-5s4-stzQwFMquWR_Gc", "Egna alster för bandet/Into the mystic skinnfri.mp3": "AFeoxaJ8Ie0WrekYbwZodzw", "Egna alster för bandet/readbetweenthelines.mp3": "ALWpKthZvul35G4FlV3N8Uk", "Egna alster för bandet/grandchild.mp3": "AMkpbJO3VUqEdg8kMFY7EgI", "Egna alster för bandet/Samarkand.mp3": "AMeHDGaljilIFmW1zUFqVA8", "Egna alster för bandet/SKINNFRI Samarkand.mp3": "ADjALrdotMM0knKVYzkG5nw", "Egna alster för bandet/Still got the blues.mp3": "ADJvvFUJrM6XERahcxEUOE4", "Egna alster för bandet/Morgonmarsch.mp3": "AIRKnCMWeu_k10Y8yLBzrNY", "Egna alster för bandet/AlbumArt_{042E9937-B6BC-49C4-A27F-B5BCCBC1ACFB}_Small.jpg": "AAotiANeUzaGD10xyz56p4A", "Egna alster för bandet/AlbumArtSmall.jpg": "AJ0c-r1wn9RR8y9-meysQHA", "Egna alster för bandet/AlbumArt_{042E9937-B6BC-49C4-A27F-B5BCCBC1ACFB}_Large.jpg": "ANLOf_KuzOLcm4iKhR2ZiFk"};
+const FOLDER='https://www.dropbox.com/scl/fo/dznzrowmjjevcldpoe2ys/AC7b86D5N0ZL1GvGxMNSjL8?rlkey=9z1zw7mplp2671o5lh0my96id&dl=0';
+const LNK=(k,raw)=>U[k]?'https://www.dropbox.com/scl/fo/dznzrowmjjevcldpoe2ys/'+U[k]+'/'+enc(k)+'?rlkey=9z1zw7mplp2671o5lh0my96id&'+(raw?'raw=1':'dl=0'):FOLDER;
+
+const title=n=>n.replace(/\.[^.]+$/,'').trim();
+const ext=n=>(n.match(/\.([^.]+)$/)||['',''])[1].toUpperCase();
+const kb=b=>b<1048576?Math.max(1,Math.round(b/1024))+' kB':(b/1048576).toFixed(1).replace('.',',')+' MB';
+const src=p=>LNK(ROOT+'/'+(p.f?p.f+'/':'')+p.n,true);
+const web=p=>LNK(ROOT+'/'+(p.f?p.f+'/':'')+p.n,false);
+const fname=f=>f||'Recept';
+const kind=p=>IMG.test(p.n)?'img':HEIC.test(p.n)?'heic':PDF.test(p.n)?'pdf':p.x?'text':TXT.test(p.n)?'raw':'other';
+const docs=[];let shown=[];
+let closed=new Set();
+try{closed=new Set(JSON.parse(localStorage.getItem('fn-recept-ihopfallda')||'[]'))}catch(e){}
+const saveClosed=()=>{try{localStorage.setItem('fn-recept-ihopfallda',JSON.stringify([...closed]))}catch(e){}};
+const list=document.getElementById('list'),qEl=document.getElementById('q');
+// Texten utan rubrikrad (första raden är oftast receptets namn).
+const body=p=>{const L=(p.x||'').replace(/\r/g,'').split('\n');while(L.length&&!L[0].trim())L.shift();if(L.length&&L[0].trim().toLowerCase().replace(/\s*[–-]\s*$/,'')===title(p.n).toLowerCase())L.shift();return L.join('\n').trim()};
+function build(){
+  DATA.sort((a,b)=>dk(b.f).localeCompare(dk(a.f))||a.f.localeCompare(b.f,'sv'));
+  DATA.forEach(g=>g.t.sort((a,b)=>a.n.localeCompare(b.n,'sv',{numeric:true})));
+  docs.length=0;
+  DATA.forEach((g,gi)=>g.t.forEach(t=>docs.push({g:gi,f:g.f,n:t.n,s:t.s,x:t.x||'',id:'r'+docs.length})));
+  document.getElementById('sub').textContent=docs.length+' recept'+(DATA.length>1?' i '+DATA.length+' mappar':'')+'. Tryck på ett recept för att läsa det.';
+  const nav=document.getElementById('nav');nav.innerHTML=DATA.length>1?DATA.map((g,i)=>'<a href="#m'+i+'">'+esc(fname(g.f))+'</a>').join(''):'';
+}
+function snippet(p,q){
+  const t=p.x.replace(/\s+/g,' '),i=t.toLowerCase().indexOf(q);if(i<0)return'';
+  const a=Math.max(0,i-40),s=(a?'…':'')+t.slice(a,i),m=t.slice(i,i+q.length),e=t.slice(i+q.length,i+q.length+60)+'…';
+  return '<span class="hit">'+esc(s)+'<mark>'+esc(m)+'</mark>'+esc(e)+'</span>';
+}
+function thumb(p){
+  const k=kind(p),b='<span class="badge">'+esc(ext(p.n))+'</span>';
+  if(k==='img')return '<span class="th"><img loading="lazy" decoding="async" alt="" src="'+esc(src(p))+'">'+b+'</span>';
+  if(p.x)return '<span class="th"><span class="pv">'+esc(body(p).slice(0,1000))+'</span>'+b+'</span>';
+  return '<span class="th"><span class="ic"><span><b>'+esc(ext(p.n))+'</b>'+(k==='pdf'?'Öppnas i läsaren':'Öppnas i Dropbox')+'</span></span></span>';
+}
+function render(q){
+  q=(q||'').toLowerCase().trim();
+  let html='';shown=[];
+  DATA.forEach((g,gi)=>{
+    const ps=docs.filter(p=>p.g===gi&&(!q||p.n.toLowerCase().includes(q)||p.f.toLowerCase().includes(q)||p.x.toLowerCase().includes(q)));
+    if(!ps.length)return;
+    shown.push(...ps);
+    const open=q||!closed.has(g.f);
+    html+='<section id="m'+gi+'"><details data-f="'+esc(g.f)+'"'+(open?' open':'')+'><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5 5 5-5z"/></svg><h2>'+esc(fname(g.f))+' <small>'+ps.length+' st</small></h2></summary><div class="grid">'+ps.map(p=>
+      '<button class="tile" type="button" data-id="'+p.id+'">'+thumb(p)+'<span class="cap">'+esc(title(p.n))+'<small>'+esc(ext(p.n))+' · '+kb(p.s)+'</small>'+(q&&p.x&&!p.n.toLowerCase().includes(q)?snippet(p,q):'')+'</span></button>'
+    ).join('')+'</div></details></section>';
+  });
+  list.innerHTML=html||'<p class="empty">Inga recept matchar sökningen.</p>';
+}
+const rd=document.getElementById('rd'),stage=document.getElementById('stage'),mode=document.getElementById('mode');
+let cur=-1,lastFocus=null,asText=false;
+function paper(p){
+  const ps=body(p).split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  return '<article class="paper"><h3>'+esc(title(p.n))+'</h3>'+ps.map(s=>'<p>'+esc(s)+'</p>').join('')+'</article>';
+}
+const dbx=p=>'<a href="'+esc(web(p))+'" target="_blank" rel="noopener">Öppna i Dropbox</a>';
+function draw(){
+  const p=shown[cur],k=kind(p);
+  stage.className='stage';mode.hidden=!(k==='pdf'&&p.x);
+  mode.textContent=asText?'Visa original-PDF':'Visa som text';
+  if(k==='pdf'&&!asText){stage.className='stage frame';stage.innerHTML='<iframe title="'+esc(title(p.n))+'" src="'+esc(src(p))+'"></iframe>';return}
+  if(k==='text'||(k==='pdf'&&asText)){stage.innerHTML=paper(p);return}
+  if(k==='img'){stage.innerHTML='<div class="img"><img alt="'+esc(title(p.n))+'" src="'+esc(src(p))+'"></div>';stage.querySelector('img').addEventListener('error',()=>{stage.innerHTML='<div class="msg"><p>Bilden kan inte visas här.</p><p>'+dbx(p)+'</p></div>'},{once:true});return}
+  if(k==='raw'){stage.className='stage frame';stage.innerHTML='<iframe title="'+esc(title(p.n))+'" src="'+esc(src(p))+'"></iframe>';return}
+  stage.innerHTML='<div class="msg"><p>'+(k==='heic'?'Den här bildtypen ('+esc(ext(p.n))+') kan inte visas i alla webbläsare.':'Texten i '+esc(ext(p.n))+'-filen har inte lästs in än. Den läggs in vid nästa sökning.')+'</p><p>'+dbx(p)+'</p></div>';
+}
+function show(i){
+  if(!shown.length)return;
+  cur=(i+shown.length)%shown.length;asText=false;const p=shown[cur];
+  document.getElementById('rdn').innerHTML=esc(title(p.n))+'<small>'+esc(fname(p.f))+' · '+esc(ext(p.n))+' · '+kb(p.s)+'</small>';
+  document.getElementById('rdd').href=web(p);document.getElementById('rdo').href=src(p);
+  document.getElementById('cnt').textContent=(cur+1)+' av '+shown.length;
+  document.getElementById('pr').hidden=!(p.x||kind(p)==='img');
+  draw();stage.scrollTop=0;
+  if(!rd.classList.contains('show')){lastFocus=document.activeElement;rd.classList.add('show');document.body.style.overflow='hidden';document.getElementById('x').focus()}
+}
+function close(){rd.classList.remove('show');stage.innerHTML='';document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+mode.addEventListener('click',()=>{asText=!asText;draw()});
+document.getElementById('pr').addEventListener('click',()=>{const p=shown[cur];if(kind(p)==='pdf'&&!asText&&p.x){asText=true;draw()}window.print()});
+list.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=shown.findIndex(p=>p.id===t.dataset.id);if(i>=0)show(i)});
+document.getElementById('x').addEventListener('click',close);
+document.getElementById('prev').addEventListener('click',()=>show(cur-1));
+document.getElementById('next').addEventListener('click',()=>show(cur+1));
+document.addEventListener('keydown',e=>{if(!rd.classList.contains('show'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(cur-1);else if(e.key==='ArrowRight')show(cur+1)});
+qEl.addEventListener('input',e=>render(e.target.value));
+list.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details')||qEl.value.trim())return;const f=d.dataset.f;d.open?closed.delete(f):closed.add(f);saveClosed()},true);
+const setAll=o=>{closed=o?new Set():new Set(DATA.map(g=>g.f));saveClosed();list.querySelectorAll('details').forEach(d=>d.open=o)};
+document.getElementById('openAll').addEventListener('click',()=>setAll(true));
+document.getElementById('closeAll').addEventListener('click',()=>setAll(false));
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const d=document.querySelector(a.getAttribute('href')+' details');if(d)d.open=true});
+build();render('');
+}
+</script>
+</body>
+</html>
